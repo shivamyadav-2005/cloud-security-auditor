@@ -1,0 +1,49 @@
+from utils.aws_session import get_client
+from utils.severity import finding
+from config import REGIONS
+from utils.remediation import fix_open_ssh
+
+def open_security_groups():
+
+    results = []
+
+    for region in REGIONS:
+
+        ec2 = get_client("ec2", region)
+
+        groups = ec2.describe_security_groups()["SecurityGroups"]
+
+        for sg in groups:
+
+            for permission in sg["IpPermissions"]:
+
+                for ip_range in permission.get("IpRanges", []):
+
+                    if ip_range["CidrIp"] == "0.0.0.0/0":
+
+                        port = permission.get("FromPort")
+
+                        if port == 22:
+
+    results.append(
+        finding(
+            "EC2",
+            f"SSH open to world in {region}: {sg['GroupId']}",
+            "CRITICAL"
+        )
+    )
+
+    # Auto remediation
+    fix_open_ssh(sg["GroupId"], region)
+
+                        elif port == 3389:
+
+                            results.append(
+                                finding(
+                                    "EC2",
+                                    f"RDP open to world in {region}: {sg['GroupId']}",
+                                    "CRITICAL"
+                                )
+                            )
+
+    return results

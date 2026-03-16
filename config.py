@@ -1,0 +1,5 @@
+REGIONS = [
+    "ap-south-1",
+    "ap-southeast-1",
+    "ap-southeast-2"
+]

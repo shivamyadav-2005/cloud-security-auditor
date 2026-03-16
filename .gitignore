@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+output/security_report.json
+output/security_report.html
+*.pem
